@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+build/
+dist/
+*.egg-info/
+mobile/build/
+# Copied in by tools/build_android.py: never edit them there.
+mobile/src/fortuneteller/
+mobile/src/arcadekit/
+mobile/src/sketchkit/
+mobile/src/arcadeshell/
+mobile/src/savekit/
+mobile/src/recordkit/
+mobile/src/cardkit/
+mobile/src/menukit/
+mobile/src/settingskit/
+# A save made while trying the game (task preview).
+.preview/
+.shots/

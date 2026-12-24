@@ -1,0 +1,40 @@
+The Fortune Teller: End-User Licence
+
+Copyright (c) 2026 AlloWorld (ABN 74 158 953 936), Victoria, Australia. All rights reserved.
+
+The Fortune Teller (the "Software") is proprietary. AlloWorld owns it, including its source
+code, artwork, sounds and the libraries it is built on, and licenses it to you;
+it is not sold to you.
+
+1. What you may do. You may install and use the Software on devices you own or
+   control, for your own personal use.
+
+2. What you may not do. Except as this licence allows or the law permits
+   regardless, you may not copy, modify, adapt, translate, reverse engineer,
+   decompile or disassemble the Software; distribute, sell, rent, lend,
+   sublicense or publish it, in whole or in part; or use its source code, or any
+   part of it, in other software. Any other use needs AlloWorld's written
+   permission.
+
+3. Earlier versions. Versions of the Software released, and source code
+   published, before 9 December 2026 were licensed under the MIT licence. Copies
+   obtained under that licence remain under its terms. This licence applies to
+   every later version.
+
+4. Other people's software. The Software includes components made by others
+   (such as Qt for Python, under the GNU LGPL version 3, and Flet, under the
+   Apache License 2.0). Each remains under its own licence, which is included
+   with it, and nothing in this licence limits your rights under those licences.
+
+5. Your rights under the law. The Software is provided as is, to the extent
+   the law allows. Nothing in this licence excludes, restricts or modifies any
+   guarantee, right or remedy you have under the Australian Consumer Law or any
+   other law that cannot be excluded. Where the law allows AlloWorld's
+   liability to be limited, it is limited to supplying the Software again or
+   paying the cost of having it supplied again.
+
+6. Ending. This licence ends automatically if you break it. When it ends you
+   must stop using the Software and delete your copies.
+
+7. The law that applies. This licence is governed by the laws of Victoria,
+   Australia.
