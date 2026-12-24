@@ -1,0 +1,101 @@
+# A Linux test build of Number Go Up with this game in it, run by hand (Actions, Linux test
+# build, Run workflow) and apart from any release. It takes the app and the kits from their
+# branches, so it works before either is released. Delete it once the game is in a release:
+# Number Go Up's own release makes the Linux downloads then.
+name: Linux test build
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Number Go Up's branch
+        default: the-fortune-teller
+      kits:
+        description: alloworld-kits' branch
+        default: cardkit
+
+permissions:
+  contents: read
+
+env:
+  NUMBERGOUP_SILENT: "1"
+  PYTHONUTF8: "1"
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-22.04  # as the releases: an older Linux, so it runs on newer ones too
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: game
+      - uses: actions/checkout@v5
+        with:
+          repository: MrJimmmySmitts/number-go-up
+          ref: ${{ inputs.app }}
+          path: app
+      - uses: actions/checkout@v5
+        with:
+          repository: MrJimmmySmitts/alloworld-kits
+          ref: ${{ inputs.kits }}
+          path: kits
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Qt's libraries, appimagetool, appstreamcli and a screen to open it on
+        working-directory: app
+        run: |
+          sh tools/install_linux_qt_libs.sh
+          sudo apt-get install -y --no-install-recommends appstream xvfb imagemagick x11-utils
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+      - name: Install the app, with the kits and this game from their folders
+        working-directory: app
+        run: |
+          sed -i -E \
+            -e "s#@ git\+https://github.com/MrJimmmySmitts/alloworld-kits@[^\#]*\#subdirectory=(.*)#@ file://$GITHUB_WORKSPACE/kits/\1#" \
+            -e "s#@ git\+https://github.com/MrJimmmySmitts/the-fortune-teller@.*#@ file://$GITHUB_WORKSPACE/game#" \
+            requirements/libs.txt
+          grep file: requirements/libs.txt
+          python -m pip install -r requirements/build-desktop.txt pytest
+      - name: The game's tests in the app, on Linux
+        working-directory: app
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q tests/test_qt_fortune.py tests/test_shelf_fortune.py
+      - name: Build
+        working-directory: app
+        run: |
+          python tools/build_desktop.py
+          test -s dist/bundle/NumberGoUp/_internal/fortuneteller/data/klondike.txt
+          mkdir ../out
+          for made in dist/*.AppImage dist/*.tar.gz; do
+            name=$(basename "$made")
+            mv "$made" "../out/${name/-linux-/-fortune-test-linux-}"
+          done
+          cd ../out && sha256sum * | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: out/*
+          if-no-files-found: error
+      - name: Open the AppImage, as a tester would
+        run: |
+          chmod +x out/*.AppImage
+          mkdir shots
+          xvfb-run -a -s "-screen 0 1600x1000x24" bash -c '
+            out/*.AppImage & app=$!
+            sleep 25
+            import -window root shots/linux.png || echo "::warning::No screenshot."
+            if ! kill -0 $app; then echo "::error::The app stopped within 25 seconds."; exit 1; fi
+            pkill NumberGoUp || kill $app'
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-screenshot
+          path: shots/*
+          if-no-files-found: warn
