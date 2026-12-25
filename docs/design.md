@@ -56,5 +56,5 @@ Number Go Up it's the character's level.
 
 ## Ideas for later
 
-Spider and other solitaires (`Rules` is made to take more), the same deal for two players, a
+Spider and other solitaires (each is a description in `games.py`), the same deal for two players, a
 daily deal, win streaks.

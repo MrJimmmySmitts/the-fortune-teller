@@ -6,12 +6,15 @@ each home how many cards it has, the talon the waste then the stock in the order
 and how many of those are turned.
 """
 
-from fortuneteller.places import STOCK, SUITS, TURN, WASTE, Kind, Move, Place
+from cardkit.solitaire import STOCK, TURN, WASTE, Move
+from cardkit.table import Spot
+
+from fortuneteller.games import SUITS
 
 from winnable.search import search
 
-COLUMN = [Place(Kind.COLUMN, n) for n in range(7)]
-HOME = [Place(Kind.HOME, n) for n in range(4)]
+COLUMN = [Spot("column", n) for n in range(7)]
+HOME = [Spot("home", n) for n in range(4)]
 
 
 def number(card):

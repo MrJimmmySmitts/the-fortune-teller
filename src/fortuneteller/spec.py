@@ -1,24 +1,22 @@
 """The game as arcadeshell's screens show it: :data:`SPEC` and :data:`PHONE` (no toolkit).
 
 One :class:`~arcadeshell.spec.GameSpec` for the computer (the table wide, its buttons down
-the side) and a copy for the phone (upright, the buttons along the bottom): the games to
-play, the drawing, the keys and how to play. An app that brings the game into its own
+the side) and one for the phone (upright, the buttons along the bottom): alloengine's for a
+solitaire, with the games to play and how to play them. An app that brings the game into its own
 makes a copy with :func:`dataclasses.replace`.
 """
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Mapping
 from dataclasses import replace
 
-from arcadekit.core import Control
+from alloengine.cards import card_spec
 from arcadeshell.spec import GameSpec
+from cardkit.frame import UPRIGHT
 
-from fortuneteller.drawing.game import draw_game
-from fortuneteller.layout import layout_for
+from fortuneteller.games import VARIANTS
 from fortuneteller.reading import Reading
 from fortuneteller.teller import Teller
-from fortuneteller.variants import VARIANTS
 
 
 def make(seed: int, variant: str, teller: Teller | None = None) -> Reading:
@@ -30,44 +28,6 @@ def make_upright(seed: int, variant: str, teller: Teller | None = None) -> Readi
     """Return a new game of ``variant``, laid out upright for a phone."""
     return Reading(seed, variant, teller, upright=True)
 
-
-def says(game: Reading) -> str:
-    """Return what's written over the table (``""``: nothing)."""
-    if game.over:
-        return ""  # (drawn on the table)
-    if game.stuck:
-        return "No moves left: Undo, or Restart"
-    if game.no_hint:
-        return "No useful move in sight: Undo a few"
-    return ""
-
-
-def moves(game: Reading) -> int:
-    """Return the moves made, for the score bar."""
-    return game.moved
-
-
-def cards_home(game: Reading) -> str:
-    """Return how many cards are home, for the score bar."""
-    return str(game.table.home)
-
-
-def look(game: Reading) -> Hashable:
-    """Return what decides how the table looks: while cards glide, every step does."""
-    return game.changes, game.ticks if game.glides else 0
-
-
-KEYS: Mapping[str, Control] = {
-    "Return": Control.ACTION,  # turn the stock (once it's over, a new game)
-    "Enter": Control.ACTION,
-    "Down": Control.DOWN,
-    "D": Control.DOWN,
-    "Z": Control.ALT,
-    "Backspace": Control.ALT,
-    "H": Control.USE,
-    "F": Control.BOOST,
-}
-"""Enter or D turns the stock, Z undoes, H hints and F finishes."""
 
 CONTROLS = (
     "Click a card to send it where it goes, or drag it  ·  right-click sends it home  ·  click"
@@ -100,32 +60,15 @@ TOUCH_HELP = (
 )
 """How to play, on the phone."""
 
-SPEC: GameSpec[Reading] = GameSpec(
-    key="fortuneteller",
-    name="The Fortune Teller",
-    make=make,
-    draw=draw_game,
+SPEC: GameSpec[Reading] = card_spec(
+    "fortuneteller",
+    "The Fortune Teller",
+    make,
     icon="🃏",
-    timed=True,
-    ready="",
     variants=VARIANTS,
-    counter="MOVES",
-    shown=moves,
-    status_caption="HOME",
-    status=cards_home,
-    over_banner=False,
-    banner_at=layout_for(7, 0).banner_at,
-    says=says,
     controls=CONTROLS,
-    keys=KEYS,
-    drags=True,
     touch_help=TOUCH_HELP,
-    taps=True,
-    new_label="New deal",
-    look=look,
 )
 """The table laid out wide, Klondike turning one card first."""
-PHONE: GameSpec[Reading] = replace(
-    SPEC, make=make_upright, banner_at=layout_for(7, 0, upright=True).banner_at
-)
+PHONE: GameSpec[Reading] = replace(SPEC, make=make_upright, banner_at=UPRIGHT.banner_at)
 """The same, upright, to fill a phone held the usual way."""

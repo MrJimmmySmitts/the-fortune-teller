@@ -6,7 +6,7 @@ import subprocess
 import sys
 import unittest
 
-STANDALONE = ("fortuneteller.keeper", "fortuneteller.save", "fortuneteller.app",
+STANDALONE = ("fortuneteller.progress", "fortuneteller.app",
               "fortuneteller.desktop", "fortuneteller.phone", "fortuneteller.__main__",
               "PySide6", "flet")  # fmt: skip
 
@@ -33,7 +33,8 @@ class EmbedTests(unittest.TestCase):
         game = embed.make(1, "freecell", embed.Teller(4))
         self.assertIsInstance(game, embed.Reading)
         self.assertEqual(game.teller.level, 4)
-        self.assertTrue(embed.make_upright(1, "klondike").layout.upright)
+        upright = embed.make_upright(1, "klondike")
+        self.assertGreater(upright.height, upright.width)
         self.assertEqual([key for key, _name in embed.VARIANTS],
                          ["klondike", "klondike3", "freecell"])  # fmt: skip
 

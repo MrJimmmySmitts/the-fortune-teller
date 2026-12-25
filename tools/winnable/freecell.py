@@ -4,14 +4,17 @@ A state is (columns, cells, homes). Cells and columns are kept in their places f
 moves, and the search tells states apart without them.
 """
 
-from fortuneteller.places import Kind, Move, Place
+from cardkit.solitaire import Move
+from cardkit.table import Spot
+
+from fortuneteller.games import SUITS
 
 from winnable.klondike import goes, number, safe
 from winnable.search import search
 
-COLUMN = [Place(Kind.COLUMN, n) for n in range(8)]
-CELL = [Place(Kind.CELL, n) for n in range(4)]
-HOME = [Place(Kind.HOME, n) for n in range(4)]
+COLUMN = [Spot("column", n) for n in range(8)]
+CELL = [Spot("cell", n) for n in range(4)]
+HOME = [Spot("home", n) for n in range(4)]
 
 
 def start(table):
@@ -61,7 +64,7 @@ def steps(state):
         if homes[card & 3] != card >> 2:
             continue
         up = _change(homes, card & 3, homes[card & 3] + 1)
-        if place.kind is Kind.COLUMN:
+        if place.kind == "column":
             after = (_change(columns, n, columns[n][:-1]), cells, up)
         else:
             after = (columns, _change(cells, n, None), up)

@@ -23,35 +23,49 @@ from arcadekit.core import Control, Phase
 from arcadekit.vector import Vec
 from cardkit.cards import Card
 from cardkit.piles import Pile
+from cardkit.solitaire import STOCK, WASTE
+from cardkit.table import Spot
 from sketches import Recorder
 from sketchkit.sketch import Sketch
-from tables import cell, column, homes, laid, pile
+from tables import (
+    cell,
+    column,
+    corners,
+    home_of,
+    homes,
+    laid,
+    pile,
+    possible,
+    push,
+    solution,
+    spots,
+    state,
+    taps_there,
+)
 
-from fortuneteller.deals import deal_number, winnable
-from fortuneteller.layout import Button
+from fortuneteller.games import GAMES as SETUPS
+from fortuneteller.games import SUITS
 from fortuneteller.palette import LIGHT
-from fortuneteller.places import STOCK, SUITS, TURN, WASTE, Kind, Move, Place, home_of
 from fortuneteller.reading import Reading
-from fortuneteller.spec import PHONE, SPEC, cards_home, look, moves, says
+from fortuneteller.spec import PHONE, SPEC
 from fortuneteller.teller import BACKS, Teller
-from fortuneteller.variants import FREECELL, KLONDIKE, KLONDIKE_THREE, RULES
-from winnable import freecell, klondike
 
-GAMES = tuple(RULES)
+KLONDIKE, KLONDIKE_THREE, FREECELL = GAMES = tuple(SETUPS)
 SHAPES = {"wide": False, "upright": True}
 MASTER = Teller(12, "orrery")
+BUTTONS = ("undo", "hint", "restart", "cards")
 LOOK_EVERY = 40  # steps
 
 
-def state(game: Reading) -> str:
-    """Return all that's going on, as a player would meet it."""
-    return repr((
-        game.phase.name, game.won, game.ticks, game.score, game.deal, game.moved, len(game.past),
-        [(place, found.cards, found.down) for place, found in game.table.piles.items()],
-        game.carried, game.hinted, game.no_hint, game.glides, game.finish, game.finishing,
-        game.stuck, game.refused, game.changes, game.back.key, game.where(), says(game),
-        moves(game), cards_home(game), look(game),
-    ))  # fmt: skip
+def _tidy(drawn: object) -> str:
+    """Return ``drawn`` as text, its numbers to a millionth however they were worked out."""
+    if isinstance(drawn, dict):
+        return " ".join(f"{key}={_tidy(drawn[key])}" for key in sorted(drawn))
+    if isinstance(drawn, (list, tuple)):
+        return f"({' '.join(map(_tidy, drawn))})"
+    if isinstance(drawn, (int, float)) and not isinstance(drawn, bool):
+        return f"{round(drawn, 6) + 0.0:.6f}"
+    return repr(drawn)
 
 
 def seen(game: Reading, *, light: bool = False) -> Look:
@@ -60,7 +74,7 @@ def seen(game: Reading, *, light: bool = False) -> Look:
     if light:
         sketch.colours = LIGHT
     SPEC.draw(cast(Sketch, sketch), game)
-    return Look(repr(sketch.calls))
+    return Look(_tidy(sketch.calls))
 
 
 def shown(game: Reading) -> Iterator[str | Look]:
@@ -73,9 +87,9 @@ def shown(game: Reading) -> Iterator[str | Look]:
 def watched(game: Reading, steps: int) -> Iterator[str | Look]:
     """Let ``game`` go on for ``steps``."""
     for step in range(steps):
-        was = game.changes
+        moving = game.top.gliding
         game.step()
-        if game.changes != was or game.glides or step % 6 == 0:
+        if moving or step % 6 == 0:
             yield state(game)
         if step % LOOK_EVERY == 5:
             yield seen(game, light=step % (2 * LOOK_EVERY) == 5)
@@ -89,23 +103,22 @@ def dealt(seed: int, variant: str, teller: Teller | None = None, *, upright: boo
 # ----- a player's hand -----
 
 
-def at(game: Reading, place: Place, count: int = 1) -> tuple[float, float]:
+def at(game: Reading, place: Spot, count: int = 1) -> tuple[float, float]:
     """Return a point on the card ``count`` from the top at ``place`` (or on the bare place)."""
-    corners = game.layout.corners(game.table, place)
-    corner = corners[-count] if len(corners) >= count >= 1 else game.layout.spots[place]
+    lying = corners(game, place)
+    corner = lying[-count] if len(lying) >= count >= 1 else spots(game)[place]
     return corner.x + 2, corner.y + 0.4
 
 
-def push(game: Reading, button: Button) -> None:
-    """Press ``button``."""
-    game.point(*game.layout.buttons[button].middle)
+Move = tuple[Spot, int, Spot]
+TURN: Move = (STOCK, 0, WASTE)
 
 
 def drag(game: Reading, move: Move, off: Vec = Vec(), stops: int = 3) -> Iterator[str | Look]:  # noqa: B008 - never changed
     """Drag ``move``'s cards there, ``off`` the mark by so much, and let them go."""
     source, count, to = move
-    start, corners = at(game, source, count), game.layout.corners(game.table, to)
-    end = (corners[-1] if corners else game.layout.spots[to]) + Vec(2, 0.4) + off
+    start, lying = at(game, source, count), corners(game, to)
+    end = (lying[-1] if lying else spots(game)[to]) + Vec(2, 0.4) + off
     game.grab(*start)
     yield state(game)
     for stop in range(1, stops + 1):
@@ -120,22 +133,12 @@ def drag(game: Reading, move: Move, off: Vec = Vec(), stops: int = 3) -> Iterato
 # ----- whole readings -----
 
 
-def solution(game: Reading) -> list[Move]:
-    """Return moves that win ``game``, from its deal."""
-    if game.variant == FREECELL:
-        found = freecell.solve(game.table)
-    else:
-        found = klondike.solve(game.table, 1 if game.variant == KLONDIKE else 3)
-    assert found is not None
-    return found
-
-
 def won(seed: int, variant: str, *, upright: bool, by: str) -> Iterator[str | Look]:
     """Win a deal by a known way: ``by`` dragging, tapping where that does, or the keys too."""
     game = dealt(seed, variant, MASTER if seed % 2 else None, upright=upright)
     yield from shown(game)
     for move in solution(game):
-        if by == "keys" and game.finish:
+        if by == "keys" and game.top.ending:
             break
         if move == TURN:
             if by == "keys":
@@ -143,9 +146,9 @@ def won(seed: int, variant: str, *, upright: bool, by: str) -> Iterator[str | Lo
                 game.release(Control.ACTION)
             else:
                 game.point(*at(game, STOCK))
-        elif by != "dragging" and _taps_there(game, move):
-            home = move.to.kind is Kind.HOME
-            game.point(*at(game, move.source, move.size), alt=by == "keys" and home)
+        elif by != "dragging" and taps_there(game, move):
+            home = move[2].kind == "home"
+            game.point(*at(game, move[0], move[1]), alt=by == "keys" and home)
             yield from watched(game, 40)  # (a tap on the same pile sooner is a double one)
         else:
             yield from drag(game, move, stops=2)
@@ -154,14 +157,6 @@ def won(seed: int, variant: str, *, upright: bool, by: str) -> Iterator[str | Lo
     yield from watched(game, 900)
     assert game.won
     yield from shown(game)
-
-
-def _taps_there(game: Reading, move: Move) -> bool:
-    """Return whether a tap on ``move``'s cards sends them there."""
-    trial = Reading(game.seed, game.variant, upright=game.layout.upright)
-    trial.table = game.table
-    trial.point(*at(trial, move.source, move.size))
-    return trial.moved == 1 and trial.table == game.rules.made(game.table, move)
 
 
 def muddled(seed: int, variant: str, *, upright: bool, turns: int = 160) -> Iterator[str | Look]:
@@ -182,11 +177,11 @@ def muddled(seed: int, variant: str, *, upright: bool, turns: int = 160) -> Iter
 def _turn(game: Reading, chance: random.Random) -> Iterator[str | Look]:
     """Do one thing, anything at all."""
     picked = chance.random()
-    possible = game.rules.moves(game.table)
-    if picked < 0.35 and possible:
-        yield from drag(game, chance.choice(possible), stops=chance.choice((1, 3)))
+    moves = possible(game)
+    if picked < 0.35 and moves:
+        yield from drag(game, chance.choice(moves), stops=chance.choice((1, 3)))
     elif picked < 0.5:
-        game.point(*at(game, next(iter(game.layout.spots))))  # (the stock, or the first cell)
+        game.point(*at(game, next(iter(spots(game)))))  # (the stock, or the first cell)
     elif picked < 0.7:
         x, y = chance.uniform(0, game.width), chance.uniform(0, game.height * 0.85)
         game.point(x, y, alt=chance.random() < 0.3)
@@ -204,7 +199,7 @@ def _turn(game: Reading, chance: random.Random) -> Iterator[str | Look]:
         yield state(game)
         game.release(control)
     else:
-        push(game, chance.choice(list(Button)))
+        push(game, chance.choice(BUTTONS))
     yield state(game)
 
 
@@ -217,7 +212,7 @@ def round_the_stock(variant: str) -> Iterator[str | Look]:
         yield from watched(game, turn % 5 * 6)
         yield seen(game)
     for _ in range(28):
-        push(game, Button.UNDO)
+        push(game, "undo")
         yield from watched(game, 6)
     yield from shown(game)
 
@@ -239,9 +234,10 @@ def tapped(variant: str, *, upright: bool) -> Iterator[str | Look]:
 def _begun(variant: str, *, upright: bool) -> Reading:
     """Return a game with every kind of place filled: cells, homes, a waste, a bare column."""
     game = dealt(2, variant, Teller(4, "sun"), upright=upright)
+    hidden = variant != FREECELL  # (it has no cards face down)
     piles = {
-        **homes(hearts=2, spades=3), column(0): pile("5C 9H 8S 7H", 2), column(1): pile("8C"),
-        column(3): pile("4H 10D 9S", 1), column(4): pile("3H"), column(5): pile("KC QD JS 10H"),
+        **homes(hearts=2, spades=3), column(0): pile("5C 9H 8S 7H", 2 * hidden), column(1): pile("8C"),
+        column(3): pile("4H 10D 9S", 1 * hidden), column(4): pile("3H"), column(5): pile("KC QD JS 10H"),
         column(6): pile("6D 4S"),
     }  # fmt: skip
     if variant == FREECELL:
@@ -253,12 +249,12 @@ def _begun(variant: str, *, upright: bool) -> Reading:
 
 def dragged(variant: str, *, upright: bool) -> Iterator[str | Look]:
     """Drag from every place to every other, dead on and only partly over it."""
-    places = list(_begun(variant, upright=upright).layout.spots)
+    places = list(spots(_begun(variant, upright=upright)))
     for source in places:
         for to in places:
             for count, off in ((1, Vec()), (1, Vec(7.5, 3)), (2, Vec(-5, -6)), (4, Vec(0, 9))):
                 game = _begun(variant, upright=upright)
-                yield from drag(game, Move(source, count, to), off, stops=1)
+                yield from drag(game, (source, count, to), off, stops=1)
                 yield from watched(game, 9)
 
 
@@ -268,9 +264,12 @@ def glided() -> Iterator[str | Look]:
         game = _begun(KLONDIKE, upright=False)
         game.point(*at(game, tap))
         yield from _each_step(game, 60)
-    for act in (Reading.ask_hint, Reading.finish_up, Reading.change_back):
+    for control in (Control.USE, Control.BOOST, None):
         game = _begun(KLONDIKE, upright=False)
-        act(game)
+        if control is None:
+            push(game, "cards")
+        else:
+            game.press(control)
         yield from _each_step(game, 310)
     game = _begun(KLONDIKE, upright=False)
     game.grab(*at(game, column(5), 3))
@@ -301,7 +300,7 @@ def buttoned(level: int) -> Iterator[str | Look]:
     """Press every button, before a move, after one, and with Finish on offer."""
     kept: list[str] = []
     for prepare in _STATES:
-        for button in Button:
+        for button in BUTTONS:
             game = prepare(Teller(level, "moon", kept.append))
             for _ in range(3):
                 push(game, button)
@@ -329,7 +328,7 @@ _STATES: tuple[Callable[[Teller], Reading], ...] = (
 
 def hinted() -> Iterator[str | Look]:
     """Ask for a hint on table after table: a move of every worth, the stock, none, and stuck."""
-    tables: list[tuple[str, dict[Place, Pile]]] = [
+    tables: list[tuple[str, dict[Spot, Pile]]] = [
         (KLONDIKE, {column(0): pile("5C AH", 1), column(1): pile("9C 8H", 1), column(2): pile("9S")}),
         (KLONDIKE, {column(1): pile("9C 8H", 1), column(2): pile("9S")}),
         (KLONDIKE, {WASTE: pile("8H"), column(2): pile("9S")}),
@@ -367,7 +366,7 @@ def roomy() -> Iterator[str | Look]:
                     piles |= {column(0): pile(run), column(1): pile(f"2H {_above(run, count)}")}
                     piles |= {column(n): pile("KS") for n in range(2, 7 - empty)}
                     game = laid(Reading(1, FREECELL), piles)
-                    yield from drag(game, Move(column(0), count, to), stops=1)
+                    yield from drag(game, (column(0), count, to), stops=1)
 
 
 def _above(run: str, count: int) -> str:
@@ -379,7 +378,7 @@ def _above(run: str, count: int) -> str:
 
 def drawn(*, upright: bool) -> Iterator[Look]:
     """Draw every card, up, covered and carried, on every back, and long columns squeezed."""
-    for back in BACKS:
+    for back in BACKS.each:
         teller = Teller(12, back.key)
         for first in range(0, 52, 13):
             cards = tuple(Card(rank, SUITS[first // 13]) for rank in range(1, 14))
@@ -398,8 +397,8 @@ def backed() -> Iterator[str | Look]:
             kept: list[str] = []
             game = Reading(1, FREECELL, Teller(level, picked, kept.append))
             for _ in range(7):
-                push(game, Button.BACKS)
-                yield repr((game.back, kept, game.teller.next_back))
+                push(game, "cards")
+                yield repr((game.look.key, kept))
             yield seen(game)
 
 
@@ -408,9 +407,9 @@ def deals() -> Iterator[str]:
     for variant in (*GAMES, "no such game"):
         for seed in (*range(0, 5000, 61), -7):
             game = Reading(seed, variant)
-            yield repr((game.variant, game.deal, game.table, game.finish, game.stuck))
+            yield repr((game.variant, game.deal, state(game)))
     for variant in GAMES:
-        yield repr((winnable(variant), deal_number(variant, 1999), deal_number(variant, 2000)))
+        yield repr([SETUPS[variant].number(seed) for seed in range(2001)])
 
 
 def finished(variant: str) -> Iterator[str | Look]:
@@ -423,8 +422,8 @@ def finished(variant: str) -> Iterator[str | Look]:
         left |= {STOCK: pile("QS JS", 2), WASTE: pile("KH")}
     game = laid(Reading(5, variant), {**piles, **left})
     yield from shown(game)
-    push(game, Button.HINT)
-    for button in Button:
+    push(game, "hint")
+    for button in BUTTONS:
         push(game, button)
         game.press(Control.DOWN)
         game.release(Control.DOWN)
@@ -442,10 +441,10 @@ def homes_met() -> Iterator[str | Look]:
     for suit in "HSDC":
         for to in SUITS:
             game = laid(Reading(1), {column(0): pile(f"A{suit}")})
-            yield from drag(game, Move(column(0), 1, home_of(to)))
+            yield from drag(game, (column(0), 1, home_of(to)))
             yield from watched(game, 20)
     game = laid(Reading(1), {**homes(hearts=4), column(2): pile("5S")})
-    yield from drag(game, Move(home_of(SUITS[0]), 1, column(2)))
+    yield from drag(game, (home_of(SUITS[0]), 1, column(2)))
     game.point(*at(game, home_of(SUITS[0])))
     yield from watched(game, 60)
 

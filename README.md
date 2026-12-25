@@ -41,20 +41,18 @@ work is done, and [docs/design.md](docs/design.md) what the game is meant to be.
 
 | Module | What it is |
 | --- | --- |
-| `places` | Where cards lie: a pile's place, every pile on the table, a move |
-| `rules`, `klondike`, `freecell`, `variants` | What the solitaires share, each of them, and their names |
-| `deals`, `data/` | The deals known to be winnable, by number |
-| `advice` | The hint, where a tapped card goes, being stuck, and finishing |
+| `games`, `data/` | The solitaires, described for the engine, and the deals known to be winnable |
 | `teller` | The player: their level and card backs |
-| `reading` | One game being played: moves, undo, taps, drags, the clock |
-| `layout` | Where each pile, card and button is, wide or upright |
-| `drawing/` | The suits, the cards, the backs, the table |
+| `reading` | One game being played: the engine's, with the Cards button and the ending |
+| `drawing/` | The look of the cards: suits, faces, backs, colours, and the ending |
 | `spec`, `embed` | The game for arcadeshell's screens, and for another app |
-| `save`, `keeper`, `app`, `palette` | The game standing alone: its save, level, records and colours |
+| `progress`, `app`, `palette` | The game standing alone: what it keeps, and its colours |
 | `desktop/`, `phone/` | The Qt window and the Flet app |
 
-The solvers are in `tools/winnable/`. The libraries are
-[alloworld-kits](https://github.com/MrJimmmySmitts/alloworld-kits)'.
+Everything else about playing it is AlloEngine's, from
+[alloworld-kits](https://github.com/MrJimmmySmitts/alloworld-kits): mostly `cardkit`. The solvers that
+list the deals are in `tools/winnable/`: quicker at these three games than the engine's, which
+solves any solitaire.
 
 ## Releases
 
