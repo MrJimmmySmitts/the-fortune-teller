@@ -32,6 +32,7 @@ work is done, and [docs/design.md](docs/design.md) what the game is meant to be.
 | Once | `task setup` |
 | Changing a library too | `task setup:kits` (from alloworld-kits beside this repository) |
 | Trying it | `task preview`, `task shots`, `task phone` |
+| Changing code that should change nothing in play | `task record` before, `task record:check` after: 72 scenes, and which play or look different (`tools/scenes.py`) |
 | Before every commit | `task fix`, `task check` |
 | Changing how decks are shuffled or dealt | `task deals`, then `task deals:check` |
 | Builds | `task build:desktop`, `task build:android` |

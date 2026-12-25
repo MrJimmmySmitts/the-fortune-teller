@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MOBILE = ROOT / "mobile"
 PACKAGES = (
     "fortuneteller", "arcadekit", "sketchkit", "arcadeshell", "savekit", "recordkit",
-    "cardkit", "menukit", "settingskit",
+    "cardkit", "menukit", "settingskit", "hudkit",
 )  # fmt: skip
 LEFT_OUT = shutil.ignore_patterns("__pycache__", "*.pyc", "qt", "desktop")
 ARCHES = {"arm64-v8a", "armeabi-v7a", "x86_64"}
