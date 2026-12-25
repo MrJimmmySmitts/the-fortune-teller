@@ -52,8 +52,8 @@ class DealTests(unittest.TestCase):
 
     def test_a_number_always_deals_the_same_cards(self) -> None:
         """The lists of winnable deals go by these."""
-        firsts = [card.letter + card.suit.value[0] for card in FREECELL.deal(1)[column(0)].cards]
-        self.assertEqual(firsts, ["9s", "10s", "Kd", "6c", "4s", "5d", "Kc"])
+        firsts = pile("9S 10S KD 6C 4S 5D KC")
+        self.assertEqual(FREECELL.deal(1)[column(0)], firsts)
 
     def test_each_is_offered_by_name_and_one_unknown_is_the_first(self) -> None:
         self.assertEqual(tuple(GAMES), tuple(key for key, _name in VARIANTS))

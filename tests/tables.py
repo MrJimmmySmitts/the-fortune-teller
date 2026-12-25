@@ -44,7 +44,7 @@ def cell(index: int) -> Spot:
     return Spot("cell", index)
 
 
-def home_of(suit: Suit) -> Spot:
+def home_of(suit: Suit | None) -> Spot:
     """Return the home ``suit`` is built on."""
     return Spot("home", SUITS.index(suit))
 

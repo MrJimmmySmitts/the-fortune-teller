@@ -34,6 +34,8 @@ def _crown(sketch: Sketch, rank: int, at: XY, size: float, ink: str) -> None:
 
 def draw_face(sketch: Sketch, card: Card, box: Box, *, covered: bool = False) -> None:
     """Draw ``card`` face up in ``box``: only its top, if the next card ``covered`` it."""
+    if card.suit is None:
+        return  # (a joker: no solitaire here has one)
     colours = sketch.colours
     face, ink = shades.face(colours), shades.ink(card, colours)
     width, height = box.width, box.height
