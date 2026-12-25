@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "src")]
 
 from cardkit.solitaire import Round  # noqa: E402
+from cardkit.solving import solve  # noqa: E402
 
 from fortuneteller.games import GAMES  # noqa: E402
 from winnable import freecell, klondike  # noqa: E402
@@ -29,10 +30,12 @@ def solution(variant, number):
     """Return moves that win deal ``number``, played through the game's rules (or ``None``)."""
     game = GAMES[variant].solitaire
     play = Round(game, game.deal(number))
-    if game.stock is None:
+    if variant == "freecell":
         moves = freecell.solve(play.now)
-    else:
+    elif game.stock is not None:
         moves = klondike.solve(play.now, game.stock.draw)
+    else:
+        moves = solve(game, play.now)  # (the engine's, for any other)
     if moves is None:
         return None
     for move in moves:

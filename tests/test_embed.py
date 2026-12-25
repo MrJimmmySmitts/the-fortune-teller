@@ -36,7 +36,7 @@ class EmbedTests(unittest.TestCase):
         upright = embed.make_upright(1, "klondike")
         self.assertGreater(upright.height, upright.width)
         self.assertEqual([key for key, _name in embed.VARIANTS],
-                         ["klondike", "klondike3", "freecell"])  # fmt: skip
+                         ["klondike", "klondike3", "freecell", "yukon"])  # fmt: skip
 
 
 if __name__ == "__main__":

@@ -44,6 +44,10 @@ FREECELL_HELP = (
     " Any card goes on an empty column. The more cells and columns are free, the more cards"
     " move together."
 )
+YUKON_HELP = (
+    "Yukon: there's no stock. Any face-up card moves with every card on it, in order or not, so"
+    " only the card you pick has to fit. Only a king goes on an empty column."
+)
 TOUCH_HELP = (
     "Get every card home: four piles at the top right, one for each suit, from the ace up to"
     " the king. Cups and coins are red; swords and wands are black.",
@@ -53,6 +57,7 @@ TOUCH_HELP = (
     " where you want it.",
     KLONDIKE_HELP,
     FREECELL_HELP,
+    YUKON_HELP,
     "Every deal can be won. Undo goes back as far as you like, and Restart puts the cards back"
     " as they were dealt. Hint lights a useful move, though not always the best one. When only"
     " tidying up is left, Finish does it.",

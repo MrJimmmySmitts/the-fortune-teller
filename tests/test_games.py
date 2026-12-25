@@ -8,9 +8,17 @@ from cardkit.cards import KING
 from cardkit.piles import Pile
 from cardkit.solitaire import STOCK, TURN, WASTE, Move, Solitaire
 from cardkit.table import Spot, Table
-from tables import card, cell, column, home_of, homes, laid, pile
+from tables import card, cell, column, corners, home_of, homes, laid, pile
 
-from fortuneteller.games import FREECELL, GAMES, KLONDIKE, KLONDIKE_THREE, VARIANTS, known
+from fortuneteller.games import (
+    FREECELL,
+    GAMES,
+    KLONDIKE,
+    KLONDIKE_THREE,
+    VARIANTS,
+    YUKON,
+    known,
+)
 from fortuneteller.reading import Reading
 
 
@@ -34,6 +42,13 @@ class DealTests(unittest.TestCase):
         self.assertEqual([len(each) for each in columns], [7, 7, 7, 7, 6, 6, 6, 6])
         self.assertEqual(sum(each.down for each in columns), 0)
         self.assertEqual(len(dealt.spots("cell")), 4)
+
+    def test_yukon_deals_every_card_five_up_on_each_column_but_the_first(self) -> None:
+        dealt = YUKON.deal(5)
+        columns = [dealt[spot] for spot in dealt.spots("column")]
+        self.assertEqual([each.down for each in columns], [0, 1, 2, 3, 4, 5, 6])
+        self.assertEqual([len(each.up) for each in columns], [1, 5, 5, 5, 5, 5, 5])
+        self.assertEqual({spot.kind for spot in dealt.piles}, {"home", "column"})
 
     def test_a_number_always_deals_the_same_cards(self) -> None:
         """The lists of winnable deals go by these."""
@@ -95,6 +110,32 @@ class MoveTests(unittest.TestCase):
         full = now.put({cell(n): pile("2C") for n in range(3)})
         self.assertFalse(FREECELL.allows(full, column(0), 1, cell(0)))
         self.assertFalse(FREECELL.allows(full, column(0), 3, column(1)), "room for two")
+
+
+class YukonTests(unittest.TestCase):
+    def test_any_face_up_card_moves_with_whatever_is_on_it(self) -> None:
+        now = table(YUKON, {column(0): pile("2C 7H KD 3S", 1), column(1): pile("8S")})
+        self.assertTrue(YUKON.allows(now, column(0), 3, column(1)), "the seven fits, so all go")
+        self.assertFalse(YUKON.allows(now, column(0), 2, column(1)), "the king doesn't")
+        self.assertFalse(YUKON.allows(now, column(0), 4, column(1)), "one's face down")
+        self.assertTrue(YUKON.allows(now, column(0), 2, column(5)), "a king fills a column")
+        self.assertFalse(YUKON.allows(now, column(0), 3, column(5)))
+
+    def test_moving_them_turns_the_next_up_and_keeps_their_order(self) -> None:
+        game = laid(
+            Reading(1, "yukon"), {column(0): pile("2C 7H KD 3S", 1), column(1): pile("8S")}
+        )
+        self.assertTrue(game.top.do(Move(column(0), 3, column(1))))
+        self.assertEqual(game.top.table[column(1)], pile("8S 7H KD 3S"))
+        self.assertEqual(game.top.table[column(0)], pile("2C"))
+        game.undo()
+        self.assertEqual(game.top.table[column(0)], pile("2C 7H KD 3S", 1))
+
+    def test_a_tap_partway_up_a_muddle_takes_all_of_it(self) -> None:
+        game = laid(Reading(1, "yukon"), {column(0): pile("7H KD 3S"), column(1): pile("8S")})
+        corner = corners(game, column(0))[0]
+        game.point(corner.x + 2, corner.y + 0.4)
+        self.assertEqual(game.top.table[column(1)], pile("8S 7H KD 3S"))
 
 
 class HintTests(unittest.TestCase):

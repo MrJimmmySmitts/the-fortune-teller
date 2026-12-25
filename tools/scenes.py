@@ -50,7 +50,8 @@ from fortuneteller.reading import Reading
 from fortuneteller.spec import PHONE, SPEC
 from fortuneteller.teller import BACKS, Teller
 
-KLONDIKE, KLONDIKE_THREE, FREECELL = GAMES = tuple(SETUPS)
+KLONDIKE, KLONDIKE_THREE, FREECELL, YUKON = tuple(SETUPS)
+GAMES = (KLONDIKE, KLONDIKE_THREE, FREECELL)
 SHAPES = {"wide": False, "upright": True}
 MASTER = Teller(12, "orrery")
 BUTTONS = ("undo", "hint", "restart", "cards")
@@ -475,5 +476,11 @@ SCENES: dict[str, Scene] = {
     "the deals": deals,
     **{f"{variant} finished": partial(finished, variant) for variant in (KLONDIKE, FREECELL)},
     "aces on every home": homes_met,
+    **{f"{YUKON} won by {by}, {shape}, seed {seed}":
+       partial(won, seed, YUKON, upright=upright, by=by)
+       for shape, upright in SHAPES.items()
+       for seed, by in enumerate(("dragging", "tapping", "keys"), start=3 * upright)},
+    **{f"{YUKON} muddled, {shape}": partial(muddled, 10 + upright, YUKON, upright=upright)
+       for shape, upright in SHAPES.items()},
 }  # fmt: skip
 """Every scene, by its name."""

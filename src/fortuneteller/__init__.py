@@ -1,4 +1,4 @@
-"""The Fortune Teller: Klondike and FreeCell at a fortune teller's table, every deal winnable.
+"""The Fortune Teller: Klondike, FreeCell and Yukon, every deal winnable.
 
 Everything about playing it is AlloEngine's: the rules on a pile, dealing, dragging, hints,
 finishing, the buttons, saving and levels. What's here is what makes it this game: which

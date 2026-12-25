@@ -1,7 +1,7 @@
 # The Fortune Teller
 
-Solitaire at a fortune teller's table: **Klondike**, turning one card or three, and
-**FreeCell**, with a tarot deck's suits. Every deal can be won. For Windows, Linux and Android;
+Solitaire at a fortune teller's table: **Klondike**, turning one card or three,
+**FreeCell** and **Yukon**, with a tarot deck's suits. Every deal can be won. For Windows, Linux and Android;
 free, and entirely offline.
 
 Tap a card to send it where it goes, or drag it. Undo as far back as you like. Hint lights a

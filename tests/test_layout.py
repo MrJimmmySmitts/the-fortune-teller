@@ -29,11 +29,12 @@ class LayoutTests(unittest.TestCase):
     def test_the_longest_columns_stay_clear_of_the_bottom(self) -> None:
         run = "KS QH JS 10H 9S 8H 7S 6H 5S 4H 3S 2H"
         above = "KD KC QD QC JD JC"
-        longest = {"klondike": f"{above} {run}", "freecell": f"{above} AC {run}"}
+        longest = {"klondike": f"{above} {run}", "freecell": f"{above} AC {run}",
+                   "yukon": f"{above} {run} {above}"}  # fmt: skip
         for variant, cards in longest.items():
             for upright in (False, True):
                 game = Reading(1, variant, upright=upright)
-                laid(game, {column(0): pile(cards, 6 if variant == "klondike" else 0)})
+                laid(game, {column(0): pile(cards, 0 if variant == "freecell" else 6)})
                 lying, high = corners(game, column(0)), game.top.layout.card.y
                 self.assertLessEqual(lying[-1].y + high, game.top.layout.bottom + 0.001)
                 step = (lying[-1].y - lying[-2].y) / high

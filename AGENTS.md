@@ -5,8 +5,8 @@ game and its layout; docs/design.md, its design. The tasks are in `Taskfile.yml`
 
 ## The project
 
-A standalone game (the desktop with Qt, Android with Flet): two solitaires,
-Klondike and FreeCell, dealt only from deals that can be won. Free and offline-only: no accounts, servers or tracking.
+A standalone game (the desktop with Qt, Android with Flet): three solitaires,
+Klondike, FreeCell and Yukon, dealt only from deals that can be won. Free and offline-only: no accounts, servers or tracking.
 
 - `src/fortuneteller/`: the game. Everything but `desktop/` (Qt) and `phone/` (Flet) is
   toolkit-free; `tests/test_layout.py` checks it.

@@ -1,4 +1,4 @@
-"""The solitaires at the table, described: Klondike, turning one or three, and FreeCell.
+"""The solitaires at the table, described: Klondike, turning one or three, FreeCell and Yukon.
 
 The lists of deals are in ``data/``: only ones that have been won. A change to what a solitaire
 is here makes its list wrong (``task deals`` finds another).
@@ -45,18 +45,25 @@ FREECELL = Solitaire(
     ),
     dealt=Dealt("column", up=(7,) * 4 + (6,) * 4, across=True),
 )
+YUKON = Solitaire(
+    kinds=(homes(SUITS), Kind("column", 7, (Builds(alternates), Starts(KING)), turns_up=True)),
+    dealt=Dealt("column", up=(1,) + (5,) * 6, down=range(7)),
+)
 
 STAIRCASE = ("stock waste . " + "home " * 4, "column " * 7)
 CELLS_ABOVE = ("cell " * 4 + "home " * 4, "column " * 8)
+HOMES_ABOVE = (". . . " + "home " * 4, "column " * 7)
 _deals = partial(partial, Proven.shipped, "fortuneteller.data")
 
 GAMES = {
     "klondike": Setup(KLONDIKE, STAIRCASE, _deals("klondike.txt")),
     "klondike3": Setup(KLONDIKE_THREE, STAIRCASE, _deals("klondike3.txt")),
     "freecell": Setup(FREECELL, CELLS_ABOVE, _deals("freecell.txt"), Advice((*USUAL, *CELLS))),
+    "yukon": Setup(YUKON, HOMES_ABOVE, _deals("yukon.txt"), widest=12),  # (long columns)
 }
 """Each, ready to play, by its key."""
-VARIANTS = (("klondike", "Klondike 1"), ("klondike3", "Klondike 3"), ("freecell", "FreeCell"))
+VARIANTS = (("klondike", "Klondike 1"), ("klondike3", "Klondike 3"), ("freecell", "FreeCell"),
+            ("yukon", "Yukon"))  # fmt: skip
 """Each one's key and name, in the order they're offered."""
 
 

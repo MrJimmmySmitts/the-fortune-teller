@@ -2,7 +2,8 @@
 
 ## The idea
 
-Solitaire at a fortune teller's table: Klondike, turning one card or three, and FreeCell.
+Solitaire at a fortune teller's table: Klondike, turning one card or three, FreeCell and
+Yukon.
 The rules are the ones everybody knows, unchanged. What's added round them is kindness: every
 deal can be won, undoing is free and goes all the way back, and once the game is only tidying
 up, Finish does the tidying.
@@ -30,6 +31,11 @@ own theme draws it as well.
 - The clock starts at the first touch, stops when the last card is home, and a pause hides the
   table. The record is the fastest win.
 
+## Yukon
+
+Klondike with no stock: every card is dealt, and any face-up card moves with whatever is on it.
+Its columns grow past twenty cards, so its cards are a little smaller on the wide table.
+
 ## Winnable deals
 
 About one Klondike deal in five can't be won however well it's played, and it's no fun not
@@ -38,7 +44,8 @@ each solution through the game's own rules. The first 2,000 it can win for each 
 by number in `src/fortuneteller/data/`, and the game deals only from those. Solving on the
 device would take seconds on a phone; a list takes none. The search gives up on hard deals, so
 the lists lean a little to the kinder ones: it won 77% of Klondike 1's deals, 67% of Klondike 3's
-and 96% of FreeCell's.
+96% of FreeCell's
+and 71% of Yukon's (that one by the engine's own solver, which does any solitaire).
 
 "Can be won" means with every card known. A player who can't see the face-down cards may still
 get stuck, which is what Undo is for.
@@ -56,5 +63,5 @@ Number Go Up it's the character's level.
 
 ## Ideas for later
 
-Spider and other solitaires (each is a description in `games.py`), the same deal for two players, a
+Spider (its stock is dealt over the columns, which the engine can't do yet) and other solitaires (each is a description in `games.py`), the same deal for two players, a
 daily deal, win streaks.
