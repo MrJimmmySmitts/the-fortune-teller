@@ -7,12 +7,12 @@ crown, taller for each rank.
 from __future__ import annotations
 
 from cardkit.cards import JACK, QUEEN, Card
+from cardkit.look import draw_suit
 from hudkit.place import Box
 from sketchkit.sketch import XY, Sketch
 
 from fortuneteller.drawing import shades
 from fortuneteller.drawing.backs import ROUND
-from fortuneteller.drawing.suits import mark
 
 INDEX_AT = 0.15  # how far down the rank and the small mark sit, of the card's height
 ART_AT = 0.64  # and the large mark
@@ -44,7 +44,7 @@ def draw_face(sketch: Sketch, card: Card, box: Box, *, covered: bool = False) ->
     top = box.y + height * INDEX_AT
     sketch.text(box.x + width * 0.27, top, card.letter, colour=ink, bold=True,
                 points=sketch.points(height * RANK_SIZE))  # fmt: skip
-    mark(sketch, card.suit, XY(box.x + width * 0.76, top), height * 0.085, ink=ink, on=face)
+    draw_suit(sketch, card.suit, XY(box.x + width * 0.76, top), height * 0.085, ink)
     if covered:
         return
     x, y = box.x + width / 2, box.y + height * ART_AT
@@ -53,6 +53,6 @@ def draw_face(sketch: Sketch, card: Card, box: Box, *, covered: bool = False) ->
         sketch.box(box.x + width * 0.14, box.y + height * 0.31, width * 0.72, height * 0.61,
                    fill=robe, radius=width * 0.05)  # fmt: skip
         _crown(sketch, card.rank, XY(x, box.y + height * 0.47), height * 0.12, ink)
-        mark(sketch, card.suit, XY(x, box.y + height * 0.71), height * 0.135, ink=ink, on=robe)
+        draw_suit(sketch, card.suit, XY(x, box.y + height * 0.71), height * 0.135, ink)
     else:
-        mark(sketch, card.suit, XY(x, y), height * 0.18, ink=ink, on=face)
+        draw_suit(sketch, card.suit, XY(x, y), height * 0.18, ink)

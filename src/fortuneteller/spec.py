@@ -50,7 +50,7 @@ YUKON_HELP = (
 )
 TOUCH_HELP = (
     "Get every card home: four piles at the top right, one for each suit, from the ace up to"
-    " the king. Cups and coins are red; swords and wands are black.",
+    " the king. Hearts and diamonds are red; spades and clubs are black.",
     "In the columns, cards go down by one in turns of red and black: a black six on a red"
     " seven. A run of them moves together.",
     "Tap a card and it goes where it can: home, onto a column, or into a cell. Or drag it"

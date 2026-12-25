@@ -1,8 +1,8 @@
 # The Fortune Teller
 
 Solitaire at a fortune teller's table: **Klondike**, turning one card or three,
-**FreeCell** and **Yukon**, with a tarot deck's suits. Every deal can be won. For Windows, Linux and Android;
-free, and entirely offline.
+**FreeCell** and **Yukon**. Every deal can be won. For Windows, Linux and Android; free, and
+entirely offline.
 
 Tap a card to send it where it goes, or drag it. Undo as far back as you like. Hint lights a
 useful move, and Finish tidies up when that's all there is left. Your level opens new card backs.
@@ -44,7 +44,7 @@ work is done, and [docs/design.md](docs/design.md) what the game is meant to be.
 | `games`, `data/` | The solitaires, described for the engine, and the deals known to be winnable |
 | `teller` | The player: their level and card backs |
 | `reading` | One game being played: the engine's, with the Cards button and the ending |
-| `drawing/` | The look of the cards: suits, faces, backs, colours, and the ending |
+| `drawing/` | The look of the cards: faces, backs, colours, and the ending |
 | `spec`, `embed` | The game for arcadeshell's screens, and for another app |
 | `progress`, `app`, `palette` | The game standing alone: what it keeps, and its colours |
 | `desktop/`, `phone/` | The Qt window and the Flet app |

@@ -8,9 +8,9 @@ The rules are the ones everybody knows, unchanged. What's added round them is ki
 deal can be won, undoing is free and goes all the way back, and once the game is only tidying
 up, Finish does the tidying.
 
-**Theme**: in the look, never in the rules' words. The suits are a tarot deck's (cups, swords,
-coins, wands), in two colours, with the usual A to K; home, column, cell and stock are called
-that. Each suit's shape differs as well as its colour, so colour alone never matters.
+**Theme**: in the look, never in the rules' words. The suits are the standard four (hearts,
+spades, diamonds, clubs), in two colours, with the usual A to K; home, column, cell and stock
+are called that. The theme is in the backs, the crowned courts and the table, never the suits. Each suit's shape differs as well as its colour, so colour alone never matters.
 
 **Art**: simple shapes, coloured only from the palette's roles (`drawing/shades.py`), so an app's
 own theme draws it as well.

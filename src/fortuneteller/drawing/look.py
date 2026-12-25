@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from cardkit.cards import Card
-from cardkit.look import CardLook
+from cardkit.look import CardLook, draw_suit
 from cardkit.table import Spot
 from hudkit.place import Box
 from sketchkit.palette import Palette
@@ -12,12 +12,11 @@ from sketchkit.sketch import XY, Sketch
 from fortuneteller.drawing import shades
 from fortuneteller.drawing.backs import ROUND, draw_back
 from fortuneteller.drawing.faces import draw_face
-from fortuneteller.drawing.suits import mark
 from fortuneteller.games import SUITS
 
 
 class TarotLook(CardLook):
-    """A tarot deck's suits, gilt backs, and a tinted cloth."""
+    """A fortune teller's gilt backs, crowned courts, and a tinted cloth."""
 
     round = ROUND
 
@@ -45,6 +44,6 @@ class TarotLook(CardLook):
         middle = XY(*box.centre)
         if spot.kind == "home":
             suit = SUITS[spot.number]
-            mark(sketch, suit, middle, box.height * 0.16, ink=line, on=shades.cloth(colours))
+            draw_suit(sketch, suit, middle, box.height * 0.16, line)
         elif spot.kind == "stock":
             sketch.circle(middle, box.width * 0.24, line=line)

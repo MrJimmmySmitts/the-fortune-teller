@@ -9,7 +9,7 @@ from hudkit.place import Box
 from sketchkit.sketch import XY, Sketch
 
 from fortuneteller.drawing import shades
-from fortuneteller.drawing.suits import star
+from fortuneteller.drawing.stars import star
 
 ROUND = 0.09  # how round a card's corners are, as a share of its width
 

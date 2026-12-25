@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from cardkit.look import draw_suit
 from cardkit.table import Spot
 from hudkit.place import Box
 from recordkit.words import clock_text
@@ -11,7 +12,7 @@ from sketchkit.palette import mix
 from sketchkit.sketch import XY, Sketch
 
 from fortuneteller.drawing import shades
-from fortuneteller.drawing.suits import mark, star
+from fortuneteller.drawing.stars import star
 from fortuneteller.games import SUITS
 
 if TYPE_CHECKING:
@@ -33,7 +34,7 @@ def draw_ending(sketch: Sketch, box: Box, game: SolitaireGame) -> None:
         ink = colours.text if n % 2 else mix(colours.red, colours.text, shades.RED_TO_TEXT)
         across, down = ((-1, -1), (1, -1), (-1, 1), (1, 1))[n]
         at = XY(x + across * size * 0.17, y + down * size * 0.17)
-        mark(sketch, suit, at, size * 0.11, ink=ink, on=shades.cloth(colours))
+        draw_suit(sketch, suit, at, size * 0.11, ink)
     line = y + size * 1.05
     sketch.text(x, line, "Every card is home", bold=True, points=sketch.points(size * 0.27))
     said = f"{clock_text(game.seconds)}  ·  {game.moves:,} moves"
