@@ -13,9 +13,9 @@ license-files = ["LICENSE"]
 dependencies = [
     # The libraries from alloworld-kits: any release in these ranges, so an app needn't wait
     # for this game to take a fix (requirements/libs.txt pins the tag it's tested on).
-    "arcadekit>=0.4.21,<0.5",
+    "arcadekit>=0.4.28,<0.5",
     "sketchkit>=0.4.9,<0.5",
-    "arcadeshell>=0.9.10,<0.10",
+    "arcadeshell>=0.9.13,<0.10",
     "savekit>=0.1.1,<0.2",
     "recordkit>=0.1.0,<0.2",
     "cardkit>=0.1.0,<0.2",
@@ -44,7 +44,8 @@ extend-include = ["*.pyw"]
 extend-exclude = ["mobile/build", "mobile/src/fortuneteller", "mobile/src/arcadekit",
                   "mobile/src/sketchkit", "mobile/src/arcadeshell", "mobile/src/savekit",
                   "mobile/src/recordkit",
-                  "mobile/src/cardkit"]
+                  "mobile/src/cardkit", "mobile/src/menukit", "mobile/src/settingskit",
+                  "mobile/src/hudkit"]
 
 [tool.ruff.lint]
 select = [

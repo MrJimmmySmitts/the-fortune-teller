@@ -14,6 +14,8 @@ Klondike and FreeCell, dealt only from deals that can be won. Free and offline-o
   `savekit`, `recordkit`): `pyproject.toml` asks for each by version range, and
   `requirements/libs.txt` pins the tag the game is tested on. Code general enough for another game goes there, not here:
   don't write what the kits (or a well-known library) already do.
+- `task record` and `task record:check` (AlloEngine's recorder) prove a change in the code
+  changed nothing in play: record before it, check after it. Add a scene for anything new.
 - The deals in `src/fortuneteller/data/` are numbers, made by `task deals`: each was solved and
   its solution played through the game's own rules. A change to how a deck is shuffled
   (`cardkit.dealing`) or dealt (`Rules.deal`) makes every list wrong: run `task deals` again.
