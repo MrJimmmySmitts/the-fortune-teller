@@ -2,7 +2,7 @@
 # game and its libraries into src/ first. Every shape is drawn, so it needs nothing else.
 [project]
 name = "fortuneteller"
-version = "0.1.0"
+version = "0.2.0"
 description = "The Fortune Teller: Klondike, FreeCell and Yukon at a fortune teller's table, every deal winnable."
 requires-python = ">=3.12"
 license = "LicenseRef-Proprietary"
