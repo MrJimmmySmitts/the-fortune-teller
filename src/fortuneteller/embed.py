@@ -1,8 +1,8 @@
 """The Fortune Teller inside another app (Number Go Up): all it takes, in one place (no toolkit).
 
-The game itself, without the standalone save, its progress or its keeper
-(:mod:`fortuneteller.keeper`, :mod:`fortuneteller.save`) and without the apps
-(:mod:`fortuneteller.desktop`, :mod:`fortuneteller.phone`): the host app keeps its own
+The game itself, without what it keeps when it stands alone
+(:mod:`fortuneteller.progress`) and without the apps (:mod:`fortuneteller.desktop`,
+:mod:`fortuneteller.phone`): the host app keeps its own
 player, save and menus.
 
 - :data:`SPEC` (the table wide, for a computer) and :data:`PHONE` (upright).
@@ -16,9 +16,9 @@ player, save and menus.
 
 from __future__ import annotations
 
+from fortuneteller.games import VARIANTS
 from fortuneteller.reading import Reading
 from fortuneteller.spec import PHONE, SPEC, make, make_upright
 from fortuneteller.teller import BACKS, Teller
-from fortuneteller.variants import VARIANTS
 
 __all__ = ["BACKS", "PHONE", "SPEC", "VARIANTS", "Reading", "Teller", "make", "make_upright"]

@@ -5,25 +5,24 @@ from __future__ import annotations
 import unittest
 
 from cardkit.cards import deck
+from cardkit.solitaire import STOCK
+from hudkit.place import Box
 from sketches import Recorder
 from sketchkit.palette import Palette
-from tables import column, homes, laid, pile, run
+from tables import column, homes, laid, pile, push, run, spots
 
 from fortuneteller.drawing import shades
 from fortuneteller.drawing.backs import SIGNS, draw_back
 from fortuneteller.drawing.faces import draw_face
-from fortuneteller.drawing.game import draw_game
-from fortuneteller.layout import Box, Button
 from fortuneteller.palette import DARK, LIGHT
-from fortuneteller.places import STOCK
 from fortuneteller.reading import Reading
-from fortuneteller.spec import look
+from fortuneteller.spec import SPEC
 from fortuneteller.teller import BACKS, Teller
 
 
 def drawn(game: Reading) -> Recorder:
     sketch = Recorder()
-    draw_game(sketch, game)  # type: ignore[arg-type]
+    SPEC.draw(sketch, game)  # type: ignore[arg-type]
     return sketch
 
 
@@ -48,11 +47,11 @@ class CardTests(unittest.TestCase):
             draw_face(covered, card, box, covered=True)  # type: ignore[arg-type]
             self.assertEqual(whole.words(), [card.letter])
             self.assertLess(len(covered.calls), len(whole.calls))
-        self.assertEqual(set(SIGNS), {back.key for back in BACKS})
-        for back in BACKS:
+        self.assertEqual(set(SIGNS), {back.key for back in BACKS.each})
+        for back in BACKS.each:
             whole, covered = Recorder(), Recorder()
-            draw_back(whole, back, box)  # type: ignore[arg-type]
-            draw_back(covered, back, box, covered=True)  # type: ignore[arg-type]
+            draw_back(whole, back.key, box)  # type: ignore[arg-type]
+            draw_back(covered, back.key, box, covered=True)  # type: ignore[arg-type]
             self.assertEqual(len(covered.calls), 1)
             self.assertGreater(len(whole.calls), 2)
 
@@ -72,18 +71,18 @@ class TableTests(unittest.TestCase):
     def test_a_deal_shows_its_seven_cards_and_the_buttons_but_nothing_face_down(self) -> None:
         game = Reading(1)
         words = drawn(game).words()
-        up = [game.table[column(n)].cards[-1].letter for n in range(7)]
+        up = [game.top.table[column(n)].cards[-1].letter for n in range(7)]
         self.assertEqual(words[:7], up)
-        for button in Button:
-            self.assertIn(button.value, words)
+        for word in ("Undo", "Hint", "Restart", "Cards"):
+            self.assertIn(word, words)
         self.assertIn(f"Deal {game.deal}", words)
         self.assertIn("New at level 2", words)
 
     def test_only_the_last_three_turned_cards_are_drawn(self) -> None:
-        game = laid(Reading(1), {STOCK: pile("AC 2C 3C 4C 5C 6C", 6)})
+        game = laid(Reading(1), {STOCK: pile("AC 2C 3C 4C 5C 6C", 6), column(0): pile("KH 9D", 1)})
         for _ in range(5):
-            game.push(Button.HINT)
-            game.point(game.layout.spots[STOCK].x + 1, game.layout.spots[STOCK].y + 1)
+            push(game, "hint")
+            game.point(spots(game)[STOCK].x + 1, spots(game)[STOCK].y + 1)
         run(game, 1)
         words = drawn(game).words()
         self.assertEqual(words[:3], ["4", "3", "2"])
@@ -94,7 +93,7 @@ class TableTests(unittest.TestCase):
         words = drawn(game).words()
         self.assertIn("Finish", words)
         self.assertNotIn("Hint", words)
-        game.finish_up()
+        game.finish()
         run(game, 1)
         self.assertIn("Every card is home", drawn(game).words())
 
@@ -102,11 +101,11 @@ class TableTests(unittest.TestCase):
         game = laid(Reading(1, "freecell", Teller(9)), {column(0): pile("9C AH"),
                                                         column(1): pile("8H")})  # fmt: skip
         plain = len(drawn(game).calls)
-        game.ask_hint()
+        game.ask()
         self.assertEqual(len(drawn(game).calls), plain + 2, "the ace, and where it goes")
-        game.refused = (game.table[column(1)].cards[-1],)
+        game.top.refuse(column(1), 1)
         self.assertEqual(len(drawn(game).calls), plain + 3)
-        at = game.layout.spots[column(1)]
+        at = spots(game)[column(1)]
         game.grab(at.x + 1, at.y + 1)
         game.aim(at.x + 30, at.y + 30)
         self.assertEqual(drawn(game).words()[2], "8", "drawn last, over the rest")
@@ -114,11 +113,11 @@ class TableTests(unittest.TestCase):
     def test_it_only_looks_different_when_something_changes(self) -> None:
         game = Reading(1)
         game.start()
-        before = look(game)
+        before = game.seen
         run(game, 1)
-        self.assertEqual(look(game), before)
-        game.push(Button.HINT)
-        self.assertNotEqual(look(game), before)
+        self.assertEqual(game.seen, before)
+        push(game, "hint")
+        self.assertNotEqual(game.seen, before)
 
 
 if __name__ == "__main__":

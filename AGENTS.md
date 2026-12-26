@@ -5,23 +5,22 @@ game and its layout; docs/design.md, its design. The tasks are in `Taskfile.yml`
 
 ## The project
 
-A standalone game (the desktop with Qt, Android with Flet): two solitaires,
-Klondike and FreeCell, dealt only from deals that can be won. Free and offline-only: no accounts, servers or tracking.
+A standalone game (the desktop with Qt, Android with Flet): three solitaires,
+Klondike, FreeCell and Yukon, dealt only from deals that can be won. Free and offline-only: no accounts, servers or tracking.
 
 - `src/fortuneteller/`: the game. Everything but `desktop/` (Qt) and `phone/` (Flet) is
   toolkit-free; `tests/test_layout.py` checks it.
-- The libraries are alloworld-kits' (`arcadekit`, `sketchkit`, `arcadeshell`, `cardkit`,
-  `savekit`, `recordkit`): `pyproject.toml` asks for each by version range, and
+- It's built from AlloEngine alone (alloworld-kits' `alloengine`, `cardkit` and the rest): the
+  rules on a pile, dealing, dragging, hints, buttons, saves and levels are all the engine's. What's
+  here is content (which solitaires, the deals, the art, the words) and what's this game's own.
+  A mechanic it lacks is added to the engine, then used here. The kits: `pyproject.toml` asks for each by version range, and
   `requirements/libs.txt` pins the tag the game is tested on. Code general enough for another game goes there, not here:
   don't write what the kits (or a well-known library) already do.
 - `task record` and `task record:check` (AlloEngine's recorder) prove a change in the code
   changed nothing in play: record before it, check after it. Add a scene for anything new.
 - The deals in `src/fortuneteller/data/` are numbers, made by `task deals`: each was solved and
   its solution played through the game's own rules. A change to how a deck is shuffled
-  (`cardkit.dealing`) or dealt (`Rules.deal`) makes every list wrong: run `task deals` again.
-- The rules (`places`, `rules`, `klondike`, `freecell`) never change a table, they return a new
-  one, so undoing is going back to an old one. Keep it so.
-- Hints (`advice`) see only what the player does, never a face-down card.
+  (`cardkit.dealing`) or dealt (`games`) makes every list wrong: run `task deals` again.
 - Art is simple shapes only, coloured from the palette's roles (`drawing/shades.py`).
 - `mobile/`: the Android project. `mobile/src/fortuneteller` and the libraries there are copies
   made by the build: never edit them.
@@ -37,11 +36,11 @@ Klondike and FreeCell, dealt only from deals that can be won. Free and offline-o
   the tests with coverage (at least 90%).
 - **Suppressions say why**: `# noqa: N802 - Qt's name`.
 - **Data from outside is hostile until checked**: the save file is read through
-  `Save.from_dict`, which refuses anything of another shape or size; test it with
+  AlloEngine's keeper, which refuses anything of another shape or size; test it with
   something hostile.
 - **No secrets in the repository**: signing keys and passwords stay in Actions secrets.
-- **Tests** for every change, at the level where it can break: the rules, the deals,
-  the save, the keeper, the drawing, the desktop window (Qt offscreen) and the phone
+- **Tests** for every change, at the level where it can break: the games, the deals,
+  the save, the drawing, the desktop window (Qt offscreen) and the phone
   screen (a stand-in page).
 - **Versions** have three parts, [Full Release].[Major Update].[Minor Update] (`0.12.3`),
   and never a fourth. Full Release stays 0 until the game is finished: 1.0.0 is the

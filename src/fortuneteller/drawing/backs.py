@@ -1,16 +1,15 @@
-"""The card backs: one for each :data:`~fortuneteller.teller.BACKS`, a gilt sign on its colour."""
+"""The card backs, one for each of the teller's: a gilt sign on its colour."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from math import cos, sin
 
+from hudkit.place import Box
 from sketchkit.sketch import XY, Sketch
 
 from fortuneteller.drawing import shades
-from fortuneteller.drawing.suits import star
-from fortuneteller.layout import Box
-from fortuneteller.teller import COMET, EYE, MOON, ORRERY, STARS, SUN, Back
+from fortuneteller.drawing.stars import star
 
 ROUND = 0.09  # how round a card's corners are, as a share of its width
 
@@ -62,25 +61,25 @@ def _orrery(sketch: Sketch, at: XY, size: float, gilt: str, _under: str) -> None
 
 Sign = Callable[[Sketch, XY, float, str, str], None]
 SIGNS: dict[str, Sign] = {
-    STARS.key: _stars,
-    MOON.key: _moon,
-    SUN.key: _sun,
-    EYE.key: _eye,
-    COMET.key: _comet,
-    ORRERY.key: _orrery,
+    "stars": _stars,
+    "moon": _moon,
+    "sun": _sun,
+    "eye": _eye,
+    "comet": _comet,
+    "orrery": _orrery,
 }
 
 
-def draw_back(sketch: Sketch, back: Back, box: Box, *, covered: bool = False) -> None:
-    """Draw a card face down in ``box``: its sign as well, unless a card ``covered`` it."""
+def draw_back(sketch: Sketch, key: str, box: Box, *, covered: bool = False) -> None:
+    """Draw the back ``key`` in ``box``: its sign as well, unless a card ``covered`` it."""
     colours = sketch.colours
-    fill, gilt = shades.back(back.key, colours), shades.gilt(colours)
+    fill, gilt = shades.back(key, colours), shades.gilt(colours)
     radius = box.width * ROUND
-    sketch.box(box.left, box.top, box.width, box.height, fill=fill, line=colours.surface,
+    sketch.box(*box.sides, fill=fill, line=colours.surface,
                radius=radius)  # fmt: skip
     if covered:
         return
     inset = box.width * 0.08
-    sketch.box(box.left + inset, box.top + inset, box.width - 2 * inset, box.height - 2 * inset,
+    sketch.box(box.x + inset, box.y + inset, box.width - 2 * inset, box.height - 2 * inset,
                line=gilt, radius=radius * 0.6)  # fmt: skip
-    SIGNS[back.key](sketch, XY(*box.middle), box.width * 0.34, gilt, fill)
+    SIGNS[key](sketch, box.centre, box.width * 0.34, gilt, fill)

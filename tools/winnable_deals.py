@@ -16,9 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "src")]
 
-from cardkit.dealing import shuffled  # noqa: E402
+from cardkit.solitaire import Round  # noqa: E402
+from cardkit.solving import solve  # noqa: E402
 
-from fortuneteller.variants import FREECELL, KLONDIKE, RULES  # noqa: E402
+from fortuneteller.games import GAMES  # noqa: E402
 from winnable import freecell, klondike  # noqa: E402
 
 DATA = ROOT / "src" / "fortuneteller" / "data"
@@ -27,21 +28,22 @@ CHUNK = 16
 
 def solution(variant, number):
     """Return moves that win deal ``number``, played through the game's rules (or ``None``)."""
-    rules = RULES[variant]
-    table = rules.deal(shuffled(number))
-    if variant == FREECELL:
-        moves = freecell.solve(table)
+    game = GAMES[variant].solitaire
+    play = Round(game, game.deal(number))
+    if variant == "freecell":
+        moves = freecell.solve(play.now)
+    elif game.stock is not None:
+        moves = klondike.solve(play.now, game.stock.draw)
     else:
-        moves = klondike.solve(table, 1 if variant == KLONDIKE else 3)
+        moves = solve(game, play.now)  # (the engine's, for any other)
     if moves is None:
         return None
     for move in moves:
-        if not rules.allows(table, move):
+        if not play.do(move):
             raise SystemExit(
                 f"{variant} {number}: the solver made a move the game refuses: {move}"
             )
-        table = rules.made(table, move)
-    if not rules.won(table):
+    if not game.won(play.now):
         raise SystemExit(f"{variant} {number}: the solver's moves don't win")
     return moves
 
@@ -71,7 +73,7 @@ def main(arguments):
     workers = max((os.cpu_count() or 4) - 2, 1)
     with ProcessPoolExecutor(workers) as pool:
         if "--check" in arguments:
-            for variant in RULES:
+            for variant in GAMES:
                 numbers = [int(n) for n in (DATA / f"{variant}.txt").read_text().split()]
                 some = numbers[:: max(len(numbers) // 100, 1)]
                 bad = [n for n, moves in zip(some, pool.map(solution, [variant] * len(some), some))
@@ -83,7 +85,7 @@ def main(arguments):
         numbers = [int(argument) for argument in arguments]
         each, seconds = (*numbers, 2000, 300)[:2] if len(numbers) != 1 else (numbers[0], 300)
         DATA.mkdir(exist_ok=True)
-        for variant in RULES:
+        for variant in GAMES:
             found = find(pool, variant, each, seconds)
             lines = [" ".join(map(str, found[n : n + 15])) for n in range(0, len(found), 15)]
             (DATA / f"{variant}.txt").write_text("\n".join(lines) + "\n", "utf-8", newline="\n")

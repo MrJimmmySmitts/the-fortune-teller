@@ -33,7 +33,7 @@ class FrameTests(unittest.TestCase):
             laid(game, {column(0): pile("7H"), column(1): pile("8S"), column(2): pile("8C")})
 
             def at(index: int) -> QPoint:
-                corner = game.layout.spots[column(index)]
+                corner = game.top.layout.spots[column(index)]
                 x, y = view.fit().to_screen(corner.x + 3, corner.y + 3)
                 return QPoint(round(x), round(y))
 
@@ -41,7 +41,7 @@ class FrameTests(unittest.TestCase):
             QTest.mouseMove(view, at(2))
             self.assertFalse(view.grab().isNull())
             QTest.mouseRelease(view, Qt.MouseButton.LeftButton, pos=at(2))
-            self.assertEqual(game.table[column(2)], pile("8C 7H"))
+            self.assertEqual(game.top.table[column(2)], pile("8C 7H"))
             window.close()
 
     def test_main_runs_the_window(self) -> None:
@@ -70,7 +70,7 @@ class FrameTests(unittest.TestCase):
             screen.frame(1 / 60)
             game = screen.play.game
             assert isinstance(game, Reading)
-            self.assertTrue(game.layout.upright)
+            self.assertGreater(game.height, game.width)
 
 
 if __name__ == "__main__":

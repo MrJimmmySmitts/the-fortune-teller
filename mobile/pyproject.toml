@@ -3,7 +3,7 @@
 [project]
 name = "fortuneteller"
 version = "0.1.0"
-description = "The Fortune Teller: Klondike and FreeCell at a fortune teller's table, every deal winnable."
+description = "The Fortune Teller: Klondike, FreeCell and Yukon at a fortune teller's table, every deal winnable."
 requires-python = ">=3.12"
 license = "LicenseRef-Proprietary"
 dependencies = ["flet==1.1.4"]

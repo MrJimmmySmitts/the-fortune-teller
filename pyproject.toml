@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fortuneteller"
 version = "0.1.0"
-description = "The Fortune Teller: Klondike and FreeCell at a fortune teller's table, every deal winnable, on the desktop and Android."
+description = "The Fortune Teller: Klondike, FreeCell and Yukon at a fortune teller's table, every deal winnable, on the desktop and Android."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "LicenseRef-Proprietary"
@@ -13,12 +13,13 @@ license-files = ["LICENSE"]
 dependencies = [
     # The libraries from alloworld-kits: any release in these ranges, so an app needn't wait
     # for this game to take a fix (requirements/libs.txt pins the tag it's tested on).
-    "arcadekit>=0.4.28,<0.5",
+    "arcadekit>=0.4.30,<0.5",
     "sketchkit>=0.4.9,<0.5",
     "arcadeshell>=0.9.13,<0.10",
-    "savekit>=0.1.1,<0.2",
-    "recordkit>=0.1.0,<0.2",
-    "cardkit>=0.1.0,<0.2",
+    "recordkit>=0.1.1,<0.2",
+    "cardkit>=0.2.0,<0.3",
+    "hudkit>=0.1.2,<0.2",
+    "alloengine>=0.5.0,<0.6",
 ]
 
 [project.optional-dependencies]
@@ -45,7 +46,7 @@ extend-exclude = ["mobile/build", "mobile/src/fortuneteller", "mobile/src/arcade
                   "mobile/src/sketchkit", "mobile/src/arcadeshell", "mobile/src/savekit",
                   "mobile/src/recordkit",
                   "mobile/src/cardkit", "mobile/src/menukit", "mobile/src/settingskit",
-                  "mobile/src/hudkit"]
+                  "mobile/src/hudkit", "mobile/src/alloengine"]
 
 [tool.ruff.lint]
 select = [

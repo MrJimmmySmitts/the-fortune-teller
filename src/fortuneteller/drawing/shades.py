@@ -9,8 +9,6 @@ from __future__ import annotations
 from cardkit.cards import Card
 from sketchkit.palette import Palette, mix
 
-from fortuneteller.teller import COMET, EYE, MOON, ORRERY, SUN
-
 RED_TO_TEXT = 0.32  # how far red goes toward the text's colour, to read on a card
 
 
@@ -47,11 +45,11 @@ def spot(colours: Palette) -> str:
 def back(key: str, colours: Palette) -> str:
     """Return the colour of the card back ``key``: deep, for the gilt to show on."""
     tints = {
-        MOON.key: mix(colours.purple, colours.green, 0.45),
-        SUN.key: mix(colours.red, colours.amber, 0.4),
-        EYE.key: colours.green,
-        COMET.key: mix(colours.purple, colours.red, 0.5),
-        ORRERY.key: colours.muted,
+        "moon": mix(colours.purple, colours.green, 0.45),
+        "sun": mix(colours.red, colours.amber, 0.4),
+        "eye": colours.green,
+        "comet": mix(colours.purple, colours.red, 0.5),
+        "orrery": colours.muted,
     }
     return mix(tints.get(key, colours.primary), _by_light(colours)[0], 0.35)
 
