@@ -1,11 +1,12 @@
 # Working on The Fortune Teller
 
 For anyone, person or coding agent, changing this repository. README.md describes the
-game and its layout; docs/design.md, its design. The tasks are in `Taskfile.yml`.
+game and its layout; docs/design.md, its design (`task design` renews the parts AlloEngine
+writes). The tasks are in `Taskfile.yml`.
 
 ## The project
 
-A standalone game (the desktop with Qt, Android with Flet): three solitaires,
+A standalone game (the desktop with Qt, Android with Flet): four solitaires,
 Klondike, FreeCell and Yukon, dealt only from deals that can be won. Free and offline-only: no accounts, servers or tracking.
 
 - `src/fortuneteller/`: the game. Everything but `desktop/` (Qt) and `phone/` (Flet) is

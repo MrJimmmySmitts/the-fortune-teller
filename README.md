@@ -32,7 +32,8 @@ work is done, and [docs/design.md](docs/design.md) what the game is meant to be.
 | Once | `task setup` |
 | Changing a library too | `task setup:kits` (from alloworld-kits beside this repository) |
 | Trying it | `task preview`, `task shots`, `task phone` |
-| Changing code that should change nothing in play | `task record` before, `task record:check` after: 72 scenes, and which play or look different (`tools/scenes.py`) |
+| Changing code that should change nothing in play | `task record` before, `task record:check` after: 80 scenes, and which play or look different (`tools/scenes.py`) |
+| After changing the controls, or describing another solitaire | `task design` (AlloEngine renews its parts of [docs/design.md](docs/design.md); the rest is written by hand) |
 | Before every commit | `task fix`, `task check` |
 | Changing how decks are shuffled or dealt | `task deals`, then `task deals:check` |
 | Builds | `task build:desktop`, `task build:android` |
@@ -58,6 +59,7 @@ solves any solitaire.
 
 Bump `pyproject.toml` and `mobile/pyproject.toml` together, commit, then push a tag (`v0.1.0`):
 the Release workflow builds every download into a draft release. The APK is signed with the
-upload key in the repository's Actions secrets, or debug-signed without them.
+upload key in the repository's Actions secrets, or debug-signed without them: a phone
+installs that, but it can't update one already there.
 
 © 2026 AlloWorld, all rights reserved (see LICENSE).
