@@ -3,15 +3,13 @@
 # together, `task setup:kits` installs them editable from a copy beside this repository.
 # cardkit (cards), and dragging in arcadeshell, came with v0.50.0. menukit and settingskit are
 # arcadeshell's, pinned here because they aren't on PyPI; the game doesn't import them.
-# This branch needs the kits' next release (cardkit 0.2.0, alloengine 0.5.0): until it's tagged
-# and pinned here, install them with `task setup:kits`.
-arcadekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=arcadekit
-sketchkit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=sketchkit
-arcadeshell[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=arcadeshell
-savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=savekit
-recordkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=recordkit
-cardkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=cardkit
-menukit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=menukit
-settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=settingskit
-hudkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=hudkit
-alloengine @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.63.0#subdirectory=alloengine
+arcadekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=arcadekit
+sketchkit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=sketchkit
+arcadeshell[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=arcadeshell
+savekit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=savekit
+recordkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=recordkit
+cardkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=cardkit
+menukit[qt,flet] @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=menukit
+settingskit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=settingskit
+hudkit @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=hudkit
+alloengine @ git+https://github.com/MrJimmmySmitts/alloworld-kits@v0.65.0#subdirectory=alloengine

@@ -50,6 +50,9 @@ from fortuneteller.reading import Reading
 from fortuneteller.spec import PHONE, SPEC
 from fortuneteller.teller import BACKS, Teller
 
+KEYS = [control for control in Control if control is not Control.PAUSE]
+"""What the muddled scenes press: every control there was when the first were recorded."""
+
 KLONDIKE, KLONDIKE_THREE, FREECELL, YUKON = tuple(SETUPS)
 GAMES = (KLONDIKE, KLONDIKE_THREE, FREECELL)
 SHAPES = {"wide": False, "upright": True}
@@ -195,7 +198,7 @@ def _turn(game: Reading, chance: random.Random) -> Iterator[str | Look]:
         else:
             game.drop(chance.uniform(0, game.width), chance.uniform(0, game.height))
     elif picked < 0.97:
-        control = chance.choice(list(Control))
+        control = chance.choice(KEYS)
         game.press(control)
         yield state(game)
         game.release(control)
